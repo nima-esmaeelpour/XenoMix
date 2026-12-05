@@ -25,8 +25,8 @@ fraction of these probes.
 \item \code{background_signal}, \code{sem_background}, \code{mad_background}: the same
 for all Type I probes whose total signal is above 1000.
 \item \code{mouse_fraction}: the estimated mouse DNA fraction, from 0 to 1. If
-\code{probes_used} is 0 it is set to 1: the sample is either pure mouse
-or a failed array.
+\code{probes_used} is 0 it is set to 1, with a warning: the sample is
+either pure mouse or a failed array.
 }
 }
 \description{

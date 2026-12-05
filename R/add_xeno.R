@@ -95,7 +95,8 @@ add_xeno <- function(df, sample_name) {
 #' fractions, but subtracting at all fractions overcorrected the high ones.
 #'
 #' Returns 1 when no interspecies probe passes the signal filter
-#' (`mouse_med` is `NA`), as in pure mouse samples and failed arrays.
+#' (`mouse_med` is `NA`), as in pure mouse samples and failed arrays;
+#' `run_xeno()` warns about such samples.
 #' Negative values after subtraction are set to 0.
 #'
 #' @param mouse_med Numeric. Median wrong-color fraction of interspecies probes.

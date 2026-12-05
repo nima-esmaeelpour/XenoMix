@@ -19,8 +19,8 @@
 #'   * `background_signal`, `sem_background`, `mad_background`: the same
 #'     for all Type I probes whose total signal is above 1000.
 #'   * `mouse_fraction`: the estimated mouse DNA fraction, from 0 to 1. If
-#'     `probes_used` is 0 it is set to 1: the sample is either pure mouse
-#'     or a failed array.
+#'     `probes_used` is 0 it is set to 1, with a warning: the sample is
+#'     either pure mouse or a failed array.
 #' @export
 run_xeno <- function(idat_path, n_cores = 1) {
 
@@ -71,14 +71,30 @@ run_xeno <- function(idat_path, n_cores = 1) {
   )
   message(sprintf("[FINISHED] Processing %s", idat_path))
 
-  dplyr::bind_rows(results)
+  report <- dplyr::bind_rows(results)
+
+  # Warned here, not in add_xeno(): warnings in parallel workers are lost
+  no_probes <- report$sample[report$probes_used == 0]
+  if (length(no_probes) > 0) {
+    warning(
+      "No interspecies probe passed the signal filter in ",
+      paste(no_probes, collapse = ", "),
+      ": mouse_fraction set to 1 (pure mouse sample or failed array).",
+      call. = FALSE
+    )
+  }
+
+  report
 }
 
 # sesame preprocessing: quality masking (Q), Type I channel inference (C),
-# non-linear dye-bias correction (D), detection p-values (P) and noob
-# background correction (B). This is sesame's default; the steps are set
-# here so that a change of the default cannot change the estimates.
-SESAME_PREP <- "QCDPB"
+# non-linear dye-bias correction (D) and noob background correction (B).
+# This is sesame's default "QCDPB" without detection p-values (P), which
+# give the same estimates: P only masks probes, it runs after D, the only
+# step that reads the mask, and neither noob nor XenoMix uses the mask.
+# The steps are set here so that a change of sesame's default cannot change
+# the estimates.
+SESAME_PREP <- "QCDB"
 
 #' Read one IDAT pair and compute its contamination metrics
 #'
