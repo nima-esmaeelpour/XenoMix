@@ -1,13 +1,28 @@
 # ---- PLATFORM DETECTION ----
 
+# Interspecies probes that are on HM450 and EPICv2 but were dropped from
+# EPICv1, so `epic_v1_manifest` lacks them. Values from Illumina's HM450
+# manifest (hg19); probe sequences and colour channels are identical to
+# the EPICv2 probes.
+hm450_interspecies_manifest <- data.frame(
+  IlmnID = c("cg18013519", "cg25126456"),
+  CHR = c("4", "12"),
+  MAPINFO = c(6473964L, 4382105L),
+  Next_Base = c("T", "C"),
+  Color_Channel = c("Red", "Grn")
+)
+
 #' Resolve platform and return manifest and interspecies probes
 #'
-#' EPICv2 is identified by its unique probe count (937,690).
-#' EPICv1 (~866k probes) and HM450 (~485k probes) share the same 15
-#' interspecies probes and identical Type I color-channel assignments,
-#' so both use the EPICv1 manifest as a look-up superset; the inner
-#' join in `calculate_wrong_color_fraction()` naturally restricts to
-#' probes present on the actual array.
+#' EPICv2 is identified by its unique probe count (937,690) and carries all
+#' 15 interspecies probes.
+#'
+#' EPICv1 (~866k probes) and HM450 (~485k probes) each carry 11 of the 15,
+#' but not the same 11: 9 are on both arrays, 2 only on EPICv1 and 2 only
+#' on HM450. Both arrays use the EPICv1 Type I manifest, extended by the
+#' two HM450-only interspecies probes, as a look-up superset. Shared probes
+#' have identical colour-channel assignments, and `filter_type_I_probes()`
+#' keeps only the probes present on the actual array.
 #'
 #' @param df Raw probe-level data frame
 #' @param sample_name Character scalar identifying the sample
@@ -35,7 +50,7 @@ resolve_platform <- function(df, sample_name) {
   }
 
   list(
-    manifest = epic_v1_manifest,
+    manifest = rbind(epic_v1_manifest, hm450_interspecies_manifest),
     interspecies_probes = interspecies_probes_v1
   )
 }
