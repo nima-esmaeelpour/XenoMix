@@ -1,92 +1,62 @@
 # XenoMix
-XenoMix is an R package designed to detect and quantify host (murine) DNA contamination in human patient-derived xenograft (PDX) samples profiled with Illumina Infinium Methylation arrays (450k, EPIC and EPICv2).
 
-## Overview 
-A critical challenge in PDX research is the presence of murine-derived cells from the tumor microenvironment that are co-harvested with the human tumor fraction. XenoMix provides a robust *in silico* solution to estimate this contamination directly from raw methylation data without requiring additional laboratory work.
+[![DOI](https://img.shields.io/badge/DOI-10.1093%2Fbioinformatics%2Fbtag791-blue)](https://doi.org/10.1093/bioinformatics/btag791)
+[![R-CMD-check](https://github.com/nima-esmaeelpour/XenoMix/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/nima-esmaeelpour/XenoMix/actions/workflows/R-CMD-check.yaml)
 
-The algorithm identifies 15 inter-species informative probes from the Infinium Type I design that possess 100% sequence identity between human and mouse genomes but yield discordant single-base extension colors (Red vs. Green). By calculating the "wrong-color" signal fraction, the package provides a high-precision estimate of murine content.
+XenoMix estimates how much mouse DNA is in human patient-derived xenograft (PDX) samples, directly from the raw IDAT files of Illumina methylation arrays (450k, EPIC and EPICv2). It needs no extra lab work, so it also works on existing datasets whose samples are no longer available.
 
-## Background & Inspiration
-The technical capacity for cross-species detection using Infinium Type I probes was first described by [Zhou et al. (2022)](https://doi.org/10.1016/j.xgen.2022.100144) for human DNA on mouse-specific arrays. XenoMix establishes the first formalized framework and background-correction logic to address the reciprocal case of murine contamination on human targeted arrays.
+It uses 15 Infinium Type I probes whose sequence is identical in human and mouse but whose single-base extension gives the other colour (red vs. green) in mouse DNA; EPICv2 carries all 15, EPIC and 450k 11 each. The background-corrected "wrong-colour" signal of these probes estimates the mouse fraction. Cross-species detection with Type I probes was first described by [Zhou et al. (2022)](https://doi.org/10.1016/j.xgen.2022.100144) for human DNA on mouse arrays; XenoMix addresses the reverse case.
 
-## Key Features
-- Accurate Quantification: Achieved a validation `r = 0.997` on ground-truth human-mouse DNA mixtures.
-- Retrospective Analysis: Quantify contamination in existing datasets where physical samples are no longer accessible.
-- Validated on Real-World Data: Performance confirmed across 249 publicly available samples from the Gene Expression Omnibus (GEO).
+<p align="center">
+  <img src="man/figures/README-ground-truth.png" width="420" alt="Predicted versus known mouse fraction in eight human-mouse DNA mixtures; the points follow the diagonal with r = 0.997">
+</p>
 
-# Installation
+*Predicted vs. known mouse fraction in eight human–mouse DNA mixtures on EPICv2 ([E-MTAB-16743](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16743)). XenoMix was further validated on 249 public samples from GEO.*
 
-## Requirements
+## Installation
 
-XenoMix requires the [sesame](https://www.bioconductor.org/packages/release/bioc/html/sesame.html) R package, which can be installed from Bioconductor:
 ```R
-# install.packages("BiocManager")
+install.packages(c("BiocManager", "remotes"))
 BiocManager::install("sesame")
+sesameData::sesameDataCache()   # caches sesame's annotation data
+remotes::install_github("nima-esmaeelpour/XenoMix")
 ```
 
-Sesame requires a one-time download of array manifests to your local machine:
-```R
-library(sesameData)
-sesameDataCache()
-```
+XenoMix needs internet access when it runs: recent sesame versions download the array annotation in every R session.
 
-## Install XenoMix
+XenoMix is also available as a module of [RnBeads](https://rnbeads.org).
 
-You can install the development version of XenoMix from GitHub with:
-```R
-# install.packages("devtools")
-devtools::install_gitlab("b370/scepigen/XenoMix", host="git.dkfz.de")
-```
+## Usage
 
-# Quick Start
 ```R
 library(XenoMix)
-
-# Run the contamination estimate on a directory of IDAT files
-xeno_report <- run_xeno("path/to/idat/files")
-
-# Speed up reading by using multiple cores
 xeno_report <- run_xeno("path/to/idat/files", n_cores = 4)
-
-# View the results (predicted mouse fraction)
-print(xeno_report)
 ```
 
-# Verification with Test Dataset
+`run_xeno()` returns one row per sample. `mouse_fraction` is the estimate (0 to 1); the other columns are the signals it is based on.
 
-To verify that XenoMix is installed correctly and the `sesame` manifests are working, you can run the provided test script. This script downloads one EPICv2 IDAT pair (approx. 30 MB) of a 45% mouse / 55% human DNA mixture from ArrayExpress ([E-MTAB-16743](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16743)) and checks that XenoMix estimates a mouse fraction between 40% and 50%.
+To check an installation, run the self-test. It downloads one EPICv2 sample with 45% mouse DNA (~30 MB) and checks that the estimate is between 40% and 50%:
 
-### Instructions
-Run the following in your R console (requires an internet connection):
 ```R
 source(system.file("scripts", "test_installation.R", package = "XenoMix"))
 ```
 
-# Reproduce Publication Figures
+## Reproducing the paper's figures
 
-To ensure transparency and reproducibility, we provide the complete pipeline used to generate the figures in our paper. This process involves downloading ~20GB of raw data from the Gene Expression Omnibus (GEO), processing it through `XenoMix`, and generating the final PDF plots.
-
-### Additional Dependencies
-The reproduction scripts require a few extra packages for data handling and visualization:
+The scripts in [`plots/`](plots/) download the data (~4 GB from GEO, ~250 MB of ground-truth mixtures), run XenoMix and write the figures to `out/`:
 
 ```R
-BiocManager::install(c("sesameData", "GEOquery", "Biobase"))
+BiocManager::install(c("GEOquery", "Biobase"))
 install.packages(c("dplyr", "ggplot2", "future", "future.apply"))
+
+source("plots/plot_GEO_data.R")      # GEO datasets
+source("plots/plot_ground_truth.R")  # ground-truth mixtures (figure above)
 ```
 
-### Run the Full Pipeline
-```R
-# Note: This will download several GBs of data and may take significant time depending on your connection and CPU.
-source("plots/plot_GEO_data.R")
-```
+## Source code
 
-All intermediate data frames and final PDF figures will be saved automatically to a newly created out/ directory.
+XenoMix is developed on [GitHub](https://github.com/nima-esmaeelpour/XenoMix), where issues are welcome. The paper cites the copy on the [DKFZ GitLab](https://git.dkfz.de/b370/scepigen/XenoMix); the latest version is always on GitHub.
 
-### Generate the Ground Truth Validation Figure
+## Citation
 
-To generate the validation figure using the ground-truth human-mouse DNA mixture dataset (E-MTAB-16743), run:
-```R
-source("plots/plot_ground_truth.R")
-```
-
-This script downloads ~250 MB of raw IDAT data and generates a validation plot showing the correlation between known mixture percentages and XenoMix predictions (`r = 0.997`). The plot is saved to `out/ground_truth_validation.pdf`.
+> Esmaeelpour N, Mücke O, Altun G, Cornick J, Capone M, Sotillo R, Llamazares-Prada M, Plass C, Scherer M. XenoMix: estimating mouse content from DNA methylation data of Patient-Derived Xenograft models. *Bioinformatics* 2026;42(11):btag791. https://doi.org/10.1093/bioinformatics/btag791
