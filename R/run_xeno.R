@@ -21,6 +21,17 @@
 #'   * `mouse_fraction`: the estimated mouse DNA fraction, from 0 to 1. If
 #'     `probes_used` is 0 it is set to 1, with a warning: the sample is
 #'     either pure mouse or a failed array.
+#'
+#' @examples
+#' \dontrun{
+#' # Directory containing *_Grn.idat / *_Red.idat pairs
+#' report <- run_xeno("path/to/idat/files")
+#'
+#' # Process the samples on 4 cores
+#' report <- run_xeno("path/to/idat/files", n_cores = 4)
+#'
+#' report[, c("sample", "probes_used", "mouse_fraction")]
+#' }
 #' @export
 run_xeno <- function(idat_path, n_cores = 1) {
 

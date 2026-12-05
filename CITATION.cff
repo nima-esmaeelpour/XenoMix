@@ -1,0 +1,65 @@
+cff-version: 1.2.0
+message: >-
+  If you use XenoMix, please cite the accompanying paper
+  (see preferred-citation below).
+type: software
+title: >-
+  XenoMix: Cross-Species Contamination Detection and Quantification for
+  Infinium Methylation Arrays
+version: 1.2.0
+authors:
+  - family-names: Esmaeelpour
+    given-names: Nima
+    affiliation: German Cancer Research Center (DKFZ)
+    orcid: "https://orcid.org/0000-0001-8077-218X"
+  - family-names: Scherer
+    given-names: Michael
+    affiliation: German Cancer Research Center (DKFZ)
+    orcid: "https://orcid.org/0000-0001-7990-6179"
+repository-code: "https://github.com/nima-esmaeelpour/XenoMix"
+identifiers:
+  - type: doi
+    value: 10.1093/bioinformatics/btag791
+    description: Accompanying paper in Bioinformatics
+license: GPL-3.0-or-later
+keywords:
+  - DNA methylation
+  - Infinium
+  - patient-derived xenograft
+  - quality control
+  - R
+preferred-citation:
+  type: article
+  title: >-
+    XenoMix: estimating mouse content from DNA methylation data of
+    Patient-Derived Xenograft models
+  authors:
+    - family-names: Esmaeelpour
+      given-names: Nima
+      orcid: "https://orcid.org/0000-0001-8077-218X"
+    - family-names: Mücke
+      given-names: Oliver
+    - family-names: Altun
+      given-names: Gizem
+    - family-names: Cornick
+      given-names: Joseph
+      orcid: "https://orcid.org/0009-0005-9651-7059"
+    - family-names: Capone
+      given-names: Maria
+    - family-names: Sotillo
+      given-names: Rocio
+    - family-names: Llamazares-Prada
+      given-names: Maria
+    - family-names: Plass
+      given-names: Christoph
+      orcid: "https://orcid.org/0000-0003-2554-3952"
+    - family-names: Scherer
+      given-names: Michael
+      orcid: "https://orcid.org/0000-0001-7990-6179"
+  journal: Bioinformatics
+  volume: 42
+  issue: 11
+  start: btag791
+  year: 2026
+  doi: 10.1093/bioinformatics/btag791
+  url: "https://doi.org/10.1093/bioinformatics/btag791"

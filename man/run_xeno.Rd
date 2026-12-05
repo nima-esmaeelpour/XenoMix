@@ -33,3 +33,14 @@ either pure mouse or a failed array.
 Processes IDAT files from a specified directory to calculate xenograft
 (mouse) fraction. Automatically detects 450k, EPIC v1, and v2 arrays.
 }
+\examples{
+\dontrun{
+# Directory containing *_Grn.idat / *_Red.idat pairs
+report <- run_xeno("path/to/idat/files")
+
+# Process the samples on 4 cores
+report <- run_xeno("path/to/idat/files", n_cores = 4)
+
+report[, c("sample", "probes_used", "mouse_fraction")]
+}
+}

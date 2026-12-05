@@ -1,0 +1,25 @@
+bibentry(
+  bibtype = "Article",
+  header = "To cite XenoMix in publications use:",
+  title = paste(
+    "{XenoMix}: estimating mouse content from {DNA} methylation data",
+    "of {Patient-Derived Xenograft} models"
+  ),
+  author = c(
+    person("Nima", "Esmaeelpour"),
+    person("Oliver", "Mücke"),
+    person("Gizem", "Altun"),
+    person("Joseph", "Cornick"),
+    person("Maria", "Capone"),
+    person("Rocio", "Sotillo"),
+    person("Maria", "Llamazares-Prada"),
+    person("Christoph", "Plass"),
+    person("Michael", "Scherer")
+  ),
+  journal = "Bioinformatics",
+  year = "2026",
+  volume = "42",
+  number = "11",
+  pages = "btag791",
+  doi = "10.1093/bioinformatics/btag791"
+)

@@ -11,7 +11,7 @@ It uses 15 Infinium Type I probes whose sequence is identical in human and mouse
   <img src="man/figures/README-ground-truth.png" width="420" alt="Predicted versus known mouse fraction in eight human-mouse DNA mixtures; the points follow the diagonal with r = 0.997">
 </p>
 
-*Predicted vs. known mouse fraction in eight human–mouse DNA mixtures on EPICv2 ([E-MTAB-16743](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16743)). XenoMix was further validated on 249 public samples from GEO.*
+*Predicted vs. known mouse fraction in eight human–mouse DNA mixtures on EPICv2 ([E-MTAB-16743](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16743)). XenoMix was further validated on 248 public samples from GEO.*
 
 ## Installation
 
@@ -53,6 +53,8 @@ source("plots/plot_GEO_data.R")      # GEO datasets
 source("plots/plot_ground_truth.R")  # ground-truth mixtures (figure above)
 ```
 
+The paper states 249 GEO samples; the correct count is 248.
+
 ## Source code
 
 XenoMix is developed on [GitHub](https://github.com/nima-esmaeelpour/XenoMix), where issues are welcome. The paper cites the copy on the [DKFZ GitLab](https://git.dkfz.de/b370/scepigen/XenoMix); the latest version is always on GitHub.
@@ -60,3 +62,5 @@ XenoMix is developed on [GitHub](https://github.com/nima-esmaeelpour/XenoMix), w
 ## Citation
 
 > Esmaeelpour N, Mücke O, Altun G, Cornick J, Capone M, Sotillo R, Llamazares-Prada M, Plass C, Scherer M. XenoMix: estimating mouse content from DNA methylation data of Patient-Derived Xenograft models. *Bioinformatics* 2026;42(11):btag791. https://doi.org/10.1093/bioinformatics/btag791
+
+For BibTeX, run `citation("XenoMix")` in R or use "Cite this repository" on GitHub.

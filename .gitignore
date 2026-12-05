@@ -1,8 +1,7 @@
 # Mac OS
 .DS_Store
 
-# Build
-dev/
+# Data
 idat/
 
 # Test
