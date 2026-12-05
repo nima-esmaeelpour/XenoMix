@@ -54,12 +54,12 @@ print(xeno_report)
 
 # Verification with Test Dataset
 
-To verify that XenoMix is installed correctly and the `sesame` manifests are working, you can run the provided test script. This script downloads a 100% Mouse IDAT pair (approx. 30MB) from our secure server and processes it.
+To verify that XenoMix is installed correctly and the `sesame` manifests are working, you can run the provided test script. This script downloads one EPICv2 IDAT pair (approx. 30 MB) of a 45% mouse / 55% human DNA mixture from ArrayExpress ([E-MTAB-16743](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-16743)) and checks that XenoMix estimates a mouse fraction between 40% and 50%.
 
 ### Instructions
-Run the following in your R console:
+Run the following in your R console (requires an internet connection):
 ```R
-source("tests/test_installation.R")
+source(system.file("scripts", "test_installation.R", package = "XenoMix"))
 ```
 
 # Reproduce Publication Figures

@@ -34,7 +34,8 @@ LOW_SIGNAL_CUTOFF <- 0.4
 
 #' Compute xenograft (interspecies) contamination metrics for one sample
 #'
-#' @param df          Raw probe-level data frame (columns: Probe_ID, MR, UR, MG, UG)
+#' @param df          Probe-level `SigDF` after sesame preprocessing
+#'   (columns: Probe_ID, MR, UR, MG, UG)
 #' @param sample_name Character scalar identifying the sample
 #' @return Single-row data.frame with contamination metrics
 #' @noRd
@@ -46,7 +47,7 @@ add_xeno <- function(df, sample_name) {
   df <- df |>
     filter_type_I_probes(manifest) |>
     calculate_wrong_color_fraction(manifest) |>
-    dplyr::filter(MR + UR + MG + UG > MIN_TOTAL_SIGNAL)
+    dplyr::filter(total_signal > MIN_TOTAL_SIGNAL)
 
   background <- stats::median(df$wrong_color_fraction, na.rm = TRUE)
   background_se <- standard_error(df$wrong_color_fraction, na.rm = TRUE)
@@ -89,13 +90,13 @@ add_xeno <- function(df, sample_name) {
 #' the interspecies-probe signal.
 #'
 #' Background subtraction is applied only when the raw signal is below
-#' `LOW_SIGNAL_CUTOFF` (0.4).  Above that threshold the sample is
-#' heavily contaminated and the interspecies probes themselves
-#' dominate the array-wide median, so subtracting it would
-#' artificially deflate the estimate.
+#' `LOW_SIGNAL_CUTOFF` (0.4). The cutoff was chosen empirically from the
+#' ground-truth mixtures: subtraction improved calibration at low mouse
+#' fractions, but subtracting at all fractions overcorrected the high ones.
 #'
-#' Returns 1 (worst case) when no interspecies probes are available
-#' (i.e. `mouse_med` is `NA`), and clamps the result to `[0, 1]`.
+#' Returns 1 when no interspecies probe passes the signal filter
+#' (`mouse_med` is `NA`), as in pure mouse samples and failed arrays.
+#' Negative values after subtraction are set to 0.
 #'
 #' @param mouse_med Numeric. Median wrong-color fraction of interspecies probes.
 #' @param background Numeric. Median wrong-color fraction across all Type I probes.

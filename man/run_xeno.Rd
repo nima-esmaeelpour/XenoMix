@@ -7,14 +7,29 @@
 run_xeno(idat_path, n_cores = 1)
 }
 \arguments{
-\item{idat_path}{Character. Path to the directory containing .idat files.}
+\item{idat_path}{Character. Path to the directory containing .idat files
+(or .idat.gz, as GEO provides them). Subdirectories, such as one per
+chip, are searched too.}
 
 \item{n_cores}{Integer. Number of cores for parallel processing (default is 1).}
 }
 \value{
-A data frame containing sample names and calculated mouse fractions.
+A data frame with one row per sample and these columns:
+\itemize{
+\item \code{sample}: the IDAT file name without \verb{_Grn.idat} or \verb{_Red.idat}.
+\item \code{probes_used}: the number of interspecies probes whose total signal
+is above 1000; at most 15 on EPICv2 and 11 on EPIC and 450k.
+\item \code{mouse_signal}, \code{sem_mouse_signal}, \code{mad_mouse_signal}: median,
+standard error and median absolute deviation of the wrong-colour
+fraction of these probes.
+\item \code{background_signal}, \code{sem_background}, \code{mad_background}: the same
+for all Type I probes whose total signal is above 1000.
+\item \code{mouse_fraction}: the estimated mouse DNA fraction, from 0 to 1. If
+\code{probes_used} is 0 it is set to 1: the sample is either pure mouse
+or a failed array.
+}
 }
 \description{
 Processes IDAT files from a specified directory to calculate xenograft
-(mouse) fraction. Automatically detects EPIC v1 vs v2 arrays.
+(mouse) fraction. Automatically detects 450k, EPIC v1, and v2 arrays.
 }

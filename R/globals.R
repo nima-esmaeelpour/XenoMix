@@ -12,9 +12,5 @@ utils::globalVariables(c(
   "wrong_color_signal",
   "total_signal",
   "wrong_color_fraction",
-  "n_interspecies_probes",
-  "median_signal",
-  "se_signal",
-  "mad_signal",
   "IlmnID"
 ))
