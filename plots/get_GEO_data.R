@@ -19,7 +19,13 @@ get_geo_data <- function(geo, platform_num) {
       getGPL = FALSE
     )
     gse_obj <- gse[[platform_num]]
-    sample_annotation <- Biobase::pData(gse_obj)
+    # Newer GEOquery versions return SummarizedExperiments, older ones
+    # ExpressionSets; both give the same table after write/read.csv.
+    sample_annotation <- if (methods::is(gse_obj, "SummarizedExperiment")) {
+      as.data.frame(SummarizedExperiment::colData(gse_obj))
+    } else {
+      Biobase::pData(gse_obj)
+    }
 
     # Save metadata for later curation
     write.csv(sample_annotation, file.path(geo_dir, "sample_annotation.csv"))
@@ -28,17 +34,9 @@ get_geo_data <- function(geo, platform_num) {
     gsms <- sample_annotation$geo_accession
     message(sprintf("===> Downloading %d samples for %s...", length(gsms), geo))
 
+    # The IDAT files stay compressed: run_xeno() reads .idat.gz
     for (gsm in gsms) {
       GEOquery::getGEOSuppFiles(gsm, makeDirectory = FALSE, baseDir = geo_dir)
-    }
-
-    # Unzip .gz files
-    gz_files <- list.files(geo_dir, pattern = "\\.gz$", full.names = TRUE)
-    if (length(gz_files) > 0) {
-      message("===> Uncompressing IDAT files...")
-      lapply(gz_files, function(f) {
-        R.utils::gunzip(f, remove = TRUE, overwrite = TRUE)
-      })
     }
     message(sprintf("===> Finished %s", geo))
   } else {
@@ -62,7 +60,8 @@ geo_tasks <- list(
   list("GSE271621", 1),
   list("GSE271621", 2),
   list("GSE240412", 1),
-  list("GSE227695", 1)
+  list("GSE227695", 1),
+  list("GSE81438", 1)
 )
 
 message("Starting bulk GEO download...")

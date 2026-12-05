@@ -1,33 +1,52 @@
 # ---- LIBRARIES ----
-library(ArrayExpress)
 library(dplyr)
 library(ggplot2)
+library(XenoMix)
 
 # ---- DATA PREPARATION ----
 OUT_PATH <- "out"
 dir.create(OUT_PATH, showWarnings = FALSE)
 
 experiment <- "E-MTAB-16743"
-idat_path <- paste0("idat/", experiment)
-dir.create(idat_path, showWarnings = FALSE)
+idat_path <- file.path("idat", experiment)
+dir.create(idat_path, recursive = TRUE, showWarnings = FALSE)
 
-ae <- getAE(
+# Download the sample table and the IDAT files from ArrayExpress, skipping
+# files that are already there. The server drops connections now and then,
+# so each download is retried.
+ae_url <- paste0(
+  "https://ftp.ebi.ac.uk/biostudies/fire/E-MTAB-/743/",
   experiment,
-  path = idat_path,
-  type = "full"
+  "/Files/"
 )
+download_ae <- function(file) {
+  dest <- file.path(idat_path, file)
+  for (attempt in 1:5) {
+    if (file.exists(dest)) break
+    tmp <- tempfile()
+    ok <- tryCatch(
+      download.file(paste0(ae_url, file), tmp, mode = "wb", quiet = TRUE) == 0,
+      error = function(e) FALSE,
+      warning = function(w) FALSE
+    )
+    if (ok) file.copy(tmp, dest) else Sys.sleep(5)
+  }
+  if (!file.exists(dest)) stop("Could not download ", file)
+}
+
+options(timeout = max(600, getOption("timeout")))
+sdrf_file <- paste0(experiment, ".sdrf.txt")
+download_ae(sdrf_file)
+sdrf <- read.table(file.path(idat_path, sdrf_file), sep = "\t", header = TRUE)
+invisible(lapply(sdrf$Array.Data.File, download_ae))
 
 ground_truth_report <- run_xeno(idat_path, 8)
 
-ground_truth_meta <- read.table(
-  file.path(idat_path, paste0(experiment, ".sdrf.txt")),
-  sep = "\t",
-  header = TRUE
-) |>
+ground_truth_meta <- sdrf |>
   mutate(sample = substring(Assay.Name, 1, 19)) |>
   distinct(sample, .keep_all = TRUE) |>
-  left_join(ground_truth_report, by = "sample") %>%
-  mutate(across(tail(names(.), 7), ~ .x * 100))
+  left_join(ground_truth_report, by = "sample") |>
+  mutate(across(mouse_signal:mouse_fraction, ~ .x * 100))
 
 write.csv(
   ground_truth_meta,
@@ -47,6 +66,8 @@ custom_theme <- theme_bw() +
   )
 
 # ---- VALIDATION PLOT ----
+# Shown as r, as in the paper, but computed as the square root of the
+# adjusted R^2 of a linear fit: 0.9973, just below Pearson's r (0.9977).
 r_value <- ground_truth_meta %>%
   lm(mouse_fraction ~ Factor.Value.mouse.fraction., data = .) |>
   summary() |>
@@ -83,12 +104,17 @@ p1 <- ground_truth_meta |>
   ) +
   custom_theme
 
-p1
-
 ggsave(
   file.path(OUT_PATH, "ground_truth_validation.pdf"),
   p1,
   width = 5,
   height = 5
+)
+ggsave(
+  file.path(OUT_PATH, "ground_truth_validation.png"),
+  p1,
+  width = 5,
+  height = 5,
+  dpi = 150
 )
 message("--- Ground truth validation plot saved to 'out/' ---")

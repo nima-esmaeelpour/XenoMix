@@ -71,7 +71,7 @@ The reproduction scripts require a few extra packages for data handling and visu
 
 ```R
 BiocManager::install(c("sesameData", "GEOquery", "Biobase"))
-install.packages(c("dplyr", "ggplot2", "stringr", "future", "future.apply", "R.utils", "purrr"))
+install.packages(c("dplyr", "ggplot2", "future", "future.apply"))
 ```
 
 ### Run the Full Pipeline

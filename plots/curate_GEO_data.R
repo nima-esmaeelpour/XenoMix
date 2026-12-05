@@ -13,10 +13,8 @@ process_gse_report <- function(
   file_name <- sprintf("xeno_report_%s_%d.csv", gse_id, platform_idx)
   file_path <- file.path(OUT_PATH, file_name)
 
-  # Skip if file doesn't exist
   if (!file.exists(file_path)) {
-    warning("File not found: ", file_path)
-    return(NULL)
+    stop("File not found: ", file_path, call. = FALSE)
   }
 
   read.csv(file_path) |>
@@ -224,11 +222,17 @@ results_list <- list(
 )
 
 # --- Final Merge ---
-# Filter out any NULLs from missing files and bind into one DF
-final_report <- results_list |>
-  purrr::compact() |>
-  dplyr::bind_rows() %>%
-  mutate(across(tail(names(.), 7), ~ .x * 100))
+# Bind into one data frame and convert the fractions to percent
+final_report <- dplyr::bind_rows(results_list) |>
+  dplyr::mutate(dplyr::across(mouse_signal:mouse_fraction, ~ .x * 100))
+
+# A sample without an estimate has no IDAT files, e.g. after an interrupted
+# download: stop instead of plotting fewer samples
+missing <- final_report$geo_accession[is.na(final_report$mouse_fraction)]
+if (length(missing) > 0) {
+  stop("No estimate for ", length(missing), " samples (IDAT files missing?): ",
+       paste(missing, collapse = ", "), call. = FALSE)
+}
 
 # Save final result
 write.csv(

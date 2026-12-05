@@ -1,7 +1,6 @@
 # ---- LIBRARIES ----
 library(dplyr)
 library(ggplot2)
-library(stringr)
 
 # ---- DATA PREPARATION ----
 source("plots/get_GEO_data.R")
@@ -33,7 +32,8 @@ custom_theme <- theme_bw() +
 
 # ---- PLOTTING FUNCTION ----
 create_mouse_boxplot <- function(data, x_var, title_text, fill_var = NULL) {
-  fill_var <- fill_var %||% x_var # Default fill to x variable if not specified
+  # Default fill to x variable if not specified
+  if (is.null(fill_var)) fill_var <- x_var
 
   ggplot(
     data,
@@ -44,15 +44,13 @@ create_mouse_boxplot <- function(data, x_var, title_text, fill_var = NULL) {
     scale_y_continuous(limits = c(-1, 101), breaks = seq(0, 100, 25)) +
     labs(
       title = title_text,
-      x = stringr::str_to_title(gsub("_", " ", x_var)),
-      y = "Mouse fraction (predicted) [%]"
+      x = tools::toTitleCase(gsub("_", " ", x_var))
     ) +
     custom_theme
 }
 
 # ---- 1. All Experiments ----
 p1 <- create_mouse_boxplot(df, "sample_type", "All experiments")
-p1
 ggsave(
   file.path(OUT_PATH, "mouse_analysis_geo.pdf"),
   p1,
@@ -63,7 +61,6 @@ ggsave(
 # ---- 2. Platform Comparison ----
 p2 <- create_mouse_boxplot(df, "sample_type", "Comparison by Platform") +
   facet_wrap(~platform)
-p2
 ggsave(
   file.path(OUT_PATH, "mouse_analysis_geo_platform.pdf"),
   p2,
@@ -76,7 +73,6 @@ ggsave(
 p3 <- df |>
   filter(sample_type == "Human") |>
   create_mouse_boxplot("tumor_type", "Human Samples")
-p3
 ggsave(
   file.path(OUT_PATH, "mouse_analysis_geo_human_tumors.pdf"),
   p3,
@@ -88,7 +84,6 @@ ggsave(
 p4 <- df |>
   filter(sample_type == "PDX") |>
   create_mouse_boxplot("tumor_type", "PDX Samples")
-p4
 ggsave(
   file.path(OUT_PATH, "mouse_analysis_geo_pdx_tumors.pdf"),
   p4,
@@ -104,7 +99,6 @@ p5 <- df |>
   filter(sample_type == "Human") |>
   create_mouse_boxplot("gse", "Human Samples by Experiment") +
   gse_theme
-p5
 ggsave(
   file.path(OUT_PATH, "mouse_analysis_geo_human_experiments.pdf"),
   p5,
@@ -116,7 +110,6 @@ p6 <- df |>
   filter(sample_type == "PDX") |>
   create_mouse_boxplot("gse", "PDX Samples by Experiment") +
   gse_theme
-p6
 ggsave(
   file.path(OUT_PATH, "mouse_analysis_geo_pdx_experiments.pdf"),
   p6,

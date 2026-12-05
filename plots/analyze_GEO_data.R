@@ -1,3 +1,6 @@
+# ---- LIBRARIES ----
+library(XenoMix)
+
 # ---- SETUP ----
 OUT_PATH <- "out"
 dir.create(OUT_PATH, recursive = TRUE, showWarnings = FALSE)
